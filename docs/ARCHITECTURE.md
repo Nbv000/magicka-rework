@@ -51,15 +51,42 @@ Four named threads appear in every crash report:
 
 - `RenderThread`: XNA's `Game.Run` on the main thread; `Magicka.Game.Draw`.
 - `LogicThread`: `Magicka.Game.ThreadedUpdate`; the simulation.
-- `LoaderThread`: `Magicka.Game.LoaderFunction`; loads levels and starts the
-  play state. As the crash reports show, it also draws and presents.
+- `LoaderThread`: `Magicka.Game.LoaderFunction`; runs queued tasks such as
+  reading the profile, starting a level and changing scenes.
 - `WebCalls`: `Magicka.Achievements.AchievementsManager.Worker`.
 
 Network clients additionally use thread-pool threads.
 
-XNA 3.1's `GraphicsDevice` is not thread-safe. Which thread is allowed to
-touch it is a central question of this project; see [CRASH-TRIAGE.md](CRASH-TRIAGE.md),
-classes 2 and 5.
+How they cooperate, from `Magicka.Game`:
+
+- The logic thread writes each simulation step into one of three data
+  channels; the render thread renders them in order, inside a lock on the
+  graphics device.
+- While a level loads, the render thread is switched off. The loader thread
+  then owns the screen and draws the loading screen itself.
+- When the device is about to reset, the logic thread is suspended until the
+  reset is over. The loader thread is not.
+
+XNA 3.1's `GraphicsDevice` is not thread-safe, and not every path respects
+that; see [PHASE0-FINDINGS.md](PHASE0-FINDINGS.md), classes 2 and 5.
+
+## Integrity checks
+
+The game checks its own files in two places; neither looks at the code.
+
+- `Magicka.DRM.HackHelper.CoreCheck` hashes 329 item files under
+  `content/data`. If one differs, the game runs in a "modified" state: the
+  menu says so, achievements and some profile progress are not awarded, and
+  "VAC" lobbies stay closed.
+- `Program.Main` compares the SHA-256 of `steam_api.dll` with an expected
+  value and refuses to start on a mismatch.
+
+## Multiplayer compatibility
+
+A client sends its game version, built from the assembly's version string,
+and a server refuses a different one. Lobbies are filtered on the same
+string. A patched build therefore plays with an unpatched one as long as it
+keeps `1.10.4.2`.
 
 ## Code map
 
@@ -120,3 +147,5 @@ Saves, the profile and settings live in `SaveData\` inside the game directory
 3. Three threads reach one Direct3D 9 device.
 4. Two of the game's online backends are gone, and the failure path of one of
    them crashes the game.
+5. The integrity checks cover content, not code, so a bug-fix patch to the
+   executables leaves the game's "unmodified" state intact.

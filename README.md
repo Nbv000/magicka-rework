@@ -4,8 +4,11 @@ Source-level repair of **Magicka** (Arrowhead Game Studios / Paradox
 Interactive, 2011): make solo play stable first, then co-op, and eventually
 move the game off its 32-bit XNA runtime to native Linux.
 
-**Status: recon. Nothing is patched yet and there is nothing to download.**
-What exists today is crash triage, engine notes, analysis tooling and a plan.
+**Status: phase 0, recon. Nothing is patched yet and there is nothing to
+download.** Five of the six known crash classes are traced to a defect in the
+code; none has been reproduced on demand yet, and no fix has been written.
+What exists today is crash triage, code-level findings, engine notes, analysis
+tooling and a plan.
 
 ## The problem
 
@@ -54,6 +57,7 @@ debugger, and its defects can be fixed in code instead of by binary hooks.
 
 | Path | Content |
 |---|---|
+| `docs/PHASE0-FINDINGS.md` | What the code shows for each crash class |
 | `docs/ROADMAP.md` | Phases, exit criteria, risks |
 | `docs/CRASH-TRIAGE.md` | The six crash classes, with stacks |
 | `docs/ARCHITECTURE.md` | Assemblies, threads, content, online services |

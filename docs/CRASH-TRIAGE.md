@@ -19,6 +19,9 @@ Every statement below is marked **fact** (read from the reports or from the
 binaries) or **hypothesis** (a proposed mechanism, to be confirmed against
 decompiled code in phase 0).
 
+Which hypotheses phase 0 confirmed, and where the defects sit in the code:
+[PHASE0-FINDINGS.md](PHASE0-FINDINGS.md).
+
 ## Threads named in the reports
 
 | Thread | Role |

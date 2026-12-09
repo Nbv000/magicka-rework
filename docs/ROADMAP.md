@@ -12,20 +12,25 @@ each one leaves the game playable. No dates are promised.
   unmodified game and no longer reproduces on the patched build.
 - **Defect fixes only.** Patches keep the network protocol intact and add no
   cheats.
+- **Keep the version string.** A patched build must still report `1.10.4.2`,
+  otherwise unpatched players cannot join it.
 - **Nothing from the game is published.** See [POLICY.md](POLICY.md).
 
 ## Phase 0: recon (in progress)
 
 Turn the crash reports into located code paths.
 
-- Decompile `Magicka.exe` and `PolygonHead.dll` into a local, unpublished tree.
-- For each class in [CRASH-TRIAGE.md](CRASH-TRIAGE.md): find the code path,
-  confirm or refute the hypothesis, write down the root cause.
-- Read what the published community patches document about the same defects.
-- Build a baseline: memory and handle counts across repeated level loads, on
-  the unmodified game.
+- Done: the managed assemblies are decompiled into a local, unpublished tree.
+- Done: five of the six crash classes are traced to a defect in the code; the
+  sixth has three known contributors and needs measurement. Findings:
+  [PHASE0-FINDINGS.md](PHASE0-FINDINGS.md).
+- Done: the unmodified game is compared with the published community patch.
+- Done: the integrity checks and the compatibility rules are established.
+- Open: a stress harness — repeated scene changes, alt-tab during a load,
+  leaving the menu while the login sequence is still running.
+- Open: a memory baseline across repeated level loads, on the unmodified game.
 
-Exit: every crash class has a confirmed root cause, or a written dead end.
+Exit: every crash class reproduces on demand on the unmodified game.
 
 ## Phase 1: rebuild spike
 
@@ -43,11 +48,14 @@ to author fixes as IL rewrites instead.
 
 Close the six known crash classes.
 
-- Dead backends: stop the game from depending on services that are gone.
+- Dead backends: stop the game from depending on services that are gone
+  (classes 1 and 4).
 - Address space: the large-address-aware flag as a stopgap; find and release
-  what accumulates.
-- Device loss: recover from it, or make it not happen.
-- Scene transition: the crash paths that run on the loader thread.
+  what accumulates (class 3).
+- Device loss: recover from it, or make it not happen (class 5).
+- Scene transition: the loading screen that starts before the render thread
+  has stopped (class 2).
+- The character-select menu (class 6).
 
 Exit: in a stress loop (repeated level transitions, alt-tab, a long session)
 none of the six classes reproduces on the patched build, while the unmodified
@@ -59,7 +67,9 @@ Remove the class of races, not only its known instances.
 
 XNA 3.1's `GraphicsDevice` is not thread-safe. Today the loader thread clears
 and presents while the render thread draws. Route all GPU work to the render
-thread.
+thread. The same goes for GPU resources: the community patch guards the
+render loop against vertex buffers that a scene unload has already disposed,
+a race this project has yet to trace.
 
 Exit: a harness that perturbs the timing of scene transitions cannot make the
 game crash.
