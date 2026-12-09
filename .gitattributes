@@ -1,0 +1,6 @@
+# Text files are stored with LF and checked out with LF everywhere: the
+# project is developed on Windows and aims at Linux.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary

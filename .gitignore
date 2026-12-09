@@ -1,0 +1,26 @@
+# Local working material: decompiled sources, copies of game files,
+# third-party patches, raw logs and crash reports, downloaded tools.
+# None of it may ever be committed.
+work/
+
+# Safety net: no executables, game assets or saves from this repository.
+*.exe
+*.dll
+*.pdb
+*.xnb
+*.xwb
+*.xsb
+*.xgs
+*.lvl
+*.sav
+*.log
+errorReport_*.txt
+
+# Python / .NET / IDE
+__pycache__/
+*.pyc
+.pytest_cache/
+bin/
+obj/
+.vs/
+.idea/
